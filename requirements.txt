@@ -1,0 +1,6 @@
+easydict==1.13
+kizano==1.0.6
+langchain==1.3.10
+langchain_core==1.4.8
+pymongo==4.17.0
+python_gnupg==0.5.6

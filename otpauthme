@@ -199,15 +199,19 @@ class GnupgHelper(object):
     def __init__(self, config: Config):
         self.signingkey = config['signingkey']
         self.encryptkey = config['encryptkey']
-        self.gpg = gnupg.GPG(gnupghome=os.getenv('HOME', '/home/markizano') + '/.gnupg', use_agent=True)
-
-    def encrypt(self, mesg: str) -> str:
-        encrypted = self.gpg.encrypt(mesg, self.encryptkey, sign=self.signingkey)
-        return encrypted.data.decode('utf-8') if encrypted.ok else False
+        self.gpg = gnupg.GPG(gnupghome=os.path.expanduser('~/.gnupg'), use_agent=True)
 
     def decrypt(self, mesg: str) -> str:
         decrypted = self.gpg.decrypt(mesg)
-        return decrypted.data.decode('utf-8') if decrypted.ok else False
+        if not decrypted.ok:
+            raise RuntimeError(f'GPG decrypt failed: {decrypted.status!r}\n{decrypted.stderr}')
+        return decrypted.data.decode('utf-8')
+
+    def encrypt(self, mesg: str) -> str:
+        encrypted = self.gpg.encrypt(mesg, self.encryptkey, sign=self.signingkey)
+        if not encrypted.ok:
+            raise RuntimeError(f'GPG encrypt failed: {encrypted.status!r}\n{encrypted.stderr}')
+        return encrypted.data.decode('utf-8')
 
 def encryptTables() -> None:
     '''
