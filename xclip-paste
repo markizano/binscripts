@@ -1,0 +1,9 @@
+#!/bin/bash
+
+lines=`xclip -o -sel c | wc -l`
+
+test "$lines" -gt 1 && {
+  sleep 1 && xclip -o -sel c | while read; do xte "str $REPLY" "key Return"; done
+} || {
+  xte "str `xclip -o -sel c`"
+}

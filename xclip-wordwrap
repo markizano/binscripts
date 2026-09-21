@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# Avoid globs from ending up in the result.
+set -o noglob
+
+# Allow aliases to work.
+shopt -s expand_aliases
+. ~/.alias
+
+echo `clipo` | fold -s -w${WRAP_SPACES:-100} | perl -pe 's/ +$//' | clip
+
