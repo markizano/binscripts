@@ -8,6 +8,7 @@ from langchain.chat_models import init_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage
 
 kizano.Config.APP_NAME = 'asthralios'
+log = kizano.getLogger(__name__)
 
 SYSTEM_PROMPT = '''
 Translate the user's words into Spanish, but keep the context as close as possible to the original
@@ -19,6 +20,7 @@ Don't convert quotes to em dash.
 def main(argv: list[str] | None = None) -> int:
     kizano.log.setLevel(99)
     cfg = kizano.getConfig()
+    log.info('Hi, I will translate for you...')
     parser = argparse.ArgumentParser(
         description="Send a system+user prompt to a LangChain provider endpoint.",
     )
@@ -45,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     user_prompt = open(args.input, "r", encoding="utf-8").read() if args.input else sys.stdin.read()
+    log.info(f'Read input: {user_prompt}')
 
     llm = init_chat_model(
         model=args.model,
@@ -59,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
 
     result = llm.invoke(messages)
     content = getattr(result, "content", str(result))
+    log.info('Got translation!')
     if not content.endswith('\n'):
         content += '\n'
 
