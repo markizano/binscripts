@@ -1,0 +1,12 @@
+#!/bin/bash
+
+exec > >(log reboot-iot-script)
+exec 2>&1
+
+export ADMIN_PASSWORD="$(gpg --quiet -d ~/.config/iot/admin.asc)"
+export SNS_TOPIC=arn:aws:sns:us-east-1:488822841584:Error
+export AWS_PROFILE=kizano
+export DISPLAY=:0
+
+echo "Running reboot-iot.py $@"
+/home/markizano/bin/reboot-iot.py "$@"
